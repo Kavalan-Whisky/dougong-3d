@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>斗拱榫卯 — 互動 3D 示意與榫卯圖鑑</title>
+<style>
+:root{--bg:#f3ede1;--card:#fffdf6;--ink:#2e2114;--mut:#7d6a4f;--acc:#8c4a1f;--acc2:#31556b;--line:#e0d2b6}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+header{background:linear-gradient(135deg,#4a2c12,#8c4a1f 55%,#31556b);color:#fff;padding:26px 16px 20px;text-align:center}
+header h1{margin:0;font-size:1.65rem;letter-spacing:.08em}
+header p{margin:6px 0 0;opacity:.92;font-size:.92rem}
+main{max-width:960px;margin:0 auto;padding:16px 12px 30px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0;box-shadow:0 2px 8px rgba(90,60,20,.08)}
+.card h2{margin:0 0 10px;font-size:1.12rem;color:var(--acc)}
+#stage{width:100%;height:420px;display:block;background:linear-gradient(#e9dfc9,#f7f1e2);border:1px solid var(--line);border-radius:12px;touch-action:none;cursor:grab}
+#stage:active{cursor:grabbing}
+.controls{display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px}
+@media(min-width:640px){.controls{grid-template-columns:1fr auto auto;align-items:end}}
+label{font-size:.9rem;color:var(--mut);display:block;margin-bottom:4px}
+input[type=range]{width:100%;accent-color:var(--acc)}
+button.act{background:var(--acc);color:#fff;border:0;border-radius:9px;padding:10px 18px;font-size:1rem;cursor:pointer}
+button.ghost{background:#fff;color:var(--acc);border:1px solid var(--acc);border-radius:9px;padding:10px 16px;font-size:1rem;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{border:1px solid var(--acc);background:#fff;color:var(--acc);border-radius:999px;padding:5px 13px;cursor:pointer;font-size:.9rem}
+.chip.on{background:var(--acc2);border-color:var(--acc2);color:#fff}
+.info{border-left:4px solid var(--acc2);background:#f4f8fa;border-radius:0 10px 10px 0;padding:12px 14px;margin-top:14px}
+.info h3{margin:0 0 6px;color:var(--acc2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.joint{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff}
+.joint h3{margin:0 0 6px;color:var(--acc)}
+.joint svg{width:100%;height:120px;background:#faf5e9;border-radius:8px}
+.note{font-size:.86rem;color:var(--mut)}
+footer{max-width:960px;margin:0 auto;padding:0 16px 34px;color:var(--mut);font-size:.85rem}
+</style>
+</head>
+<body>
+<header>
+<h1>🏯 斗拱榫卯</h1>
+<p>拖曳旋轉斗拱、拉開爆炸圖、點選構件認識名稱與功能（示意模型）</p>
+</header>
+<main>
+<section class="card">
+<h2>斗拱組互動模型（示意）</h2>
+<canvas id="stage" width="880" height="420" aria-label="斗拱三維示意模型，可拖曳旋轉，點選構件查看說明"></canvas>
+<div class="controls">
+<div>
+<label for="explode">爆炸圖分解程度 <span id="explodeVal">0%</span></label>
+<input type="range" id="explode" min="0" max="100" value="0">
+</div>
+<button class="act" id="assembleBtn" type="button">▶ 組裝動畫</button>
+<button class="ghost" id="resetBtn" type="button">重置視角</button>
+</div>
+<p class="note">操作：在畫布上拖曳旋轉；點選（不拖曳）任一構件查看說明；滑桿將構件沿各自方向分離。本模型為教學示意，構件比例與層數經簡化，不代表特定朝代規制（如宋《營造法式》或清式斗拱）。</p>
+<div class="chips" id="compChips"></div>
+<div class="info" id="infoBox"></div>
+</section>
+
+<section class="card">
+<h2>榫卯接合圖鑑（2D 示意）</h2>
+<div class="grid" id="jointGrid"></div>
+<p class="note">圖為接合方式示意，實際榫卯尺寸、角度與製作工法依工匠與建築規制而異。</p>
+</section>
+
+<section class="card">
+<h2>斗拱小知識</h2>
+<ul class="note" style="margin:0;padding-left:1.2em">
+<li>斗拱由「斗」（方形墊塊）與「拱」（弓形橫木）層層疊加，位於柱頭與屋簷之間，承托出簷、傳遞荷載。</li>
+<li>「昂」是斜置的槓桿構件，利用屋頂重量平衡出簷，是斗拱力學智慧的代表。</li>
+<li>「跳」指出簷方向伸出的一層；跳數越多，出簷越深、等級越高。</li>
+<li>整組斗拱以榫卯接合、不靠釘子，便於拆修，也能在地震時以微小變形耗能。</li>
+</ul>
+</section>
+</main>
+<footer>
+<p><strong>免責聲明：</strong>本網站為非營利教育／資訊用途。3D 模型與榫卯圖均為<strong>示意</strong>，構件比例、層數與接合細節經簡化，不可作為古蹟修復、建築設計或木作施工依據；專業需求請諮詢建築師與傳統匠師，本站不負任何責任。</p>
+</footer>
+<script>
+"use strict";
+/* 構件：pos 中心座標(x右,y上,z朝外)，size 尺寸，dir 爆炸分離方向，rx 繞x軸傾角(昂) */
+var COMPONENTS=[
+{id:"column",name:"柱",func:"承托整組斗拱與屋頂荷載，傳至柱礎。",pos:[0,-2.6,0],size:[1.1,3.2,1.1],color:"#8a5a33",dir:[0,-1.6,0]},
+{id:"ludou",name:"櫨斗",func:"柱頭上最大的斗，承接泥道拱與華拱，是整組斗拱的基座。",pos:[0,-0.75,0],size:[1.5,0.55,1.5],color:"#a06a38",dir:[0,-0.7,0]},
+{id:"nidao",name:"泥道拱",func:"沿牆面方向（橫向）的拱，承托其上的散斗與枋。",pos:[0,-0.2,0],size:[3.4,0.5,0.62],color:"#b57a40",dir:[-1.4,0,0]},
+{id:"sandou-l",name:"散斗（左）",func:"泥道拱端部的小斗，墊高並承接上層構件。",pos:[-1.45,0.3,0],size:[0.62,0.5,0.62],color:"#c48a4a",dir:[-1.8,0.5,0]},
+{id:"sandou-r",name:"散斗（右）",func:"泥道拱端部的小斗，墊高並承接上層構件。",pos:[1.45,0.3,0],size:[0.62,0.5,0.62],color:"#c48a4a",dir:[1.8,0.5,0]},
+{id:"huagong",name:"華拱（第一跳）",func:"向外出簷方向伸出的拱，是斗拱「出跳」的關鍵，承托簷口重量。",pos:[0,0.05,0.55],size:[0.62,0.5,3.0],color:"#9c6434",dir:[0,0.1,1.5]},
+{id:"jiaohu",name:"交互斗",func:"華拱外端、十字相交處的斗，承接瓜子拱。",pos:[0,0.55,1.75],size:[0.66,0.5,0.66],color:"#c48a4a",dir:[0,0.7,2.0]},
+{id:"guazi",name:"瓜子拱",func:"橫向小拱，位於華拱外端之上，承托慢拱。",pos:[0,1.05,1.75],size:[2.5,0.45,0.55],color:"#b57a40",dir:[-1.2,1.1,1.8]},
+{id:"sandou2-l",name:"散斗（瓜子拱左）",func:"瓜子拱端部小斗，承接慢拱。",pos:[-1.05,1.5,1.75],size:[0.55,0.45,0.55],color:"#d09a55",dir:[-1.7,1.6,1.9]},
+{id:"sandou2-r",name:"散斗（瓜子拱右）",func:"瓜子拱端部小斗，承接慢拱。",pos:[1.05,1.5,1.75],size:[0.55,0.45,0.55],color:"#d09a55",dir:[1.7,1.6,1.9]},
+{id:"mangong",name:"慢拱",func:"瓜子拱之上的長橫拱，承托羅漢枋，拉長橫向支承。",pos:[0,1.95,1.75],size:[3.1,0.45,0.55],color:"#a8703c",dir:[0,2.1,1.8]},
+{id:"ang",name:"昂",func:"斜置的槓桿構件：外端承托簷口，內端壓在屋架下，以槓桿原理平衡出簷重量。",pos:[0,1.15,0.75],size:[0.55,0.42,3.4],color:"#7d4f28",dir:[0,1.0,0.4],rx:0.42},
+{id:"linggong",name:"令拱",func:"最外層橫拱，承托撩簷枋，直接支承簷椽。",pos:[0,2.45,2.15],size:[2.6,0.45,0.55],color:"#b57a40",dir:[0,2.9,2.4]},
+{id:"shuatou",name:"耍頭",func:"華拱／昂前端伸出的裝飾兼承托構件，位於令拱之下。",pos:[0,2.0,2.3],size:[0.5,0.45,1.1],color:"#8c5a30",dir:[0,2.2,3.0]},
+{id:"fang",name:"柱頭枋",func:"沿柱列方向連繫各柱頭的枋木，穩定整體構架。",pos:[0,0.35,-0.15],size:[4.6,0.5,0.5],color:"#96622f",dir:[0,0.4,-1.8]},
+{id:"luohan",name:"羅漢枋",func:"慢拱之上的橫枋，連繫相鄰斗拱組。",pos:[0,2.45,1.75],size:[4.6,0.5,0.5],color:"#96622f",dir:[0,3.4,1.2]},
+{id:"liaoyan",name:"撩簷枋",func:"令拱之上的枋，直接承托簷椽與屋面邊緣。",pos:[0,2.95,2.15],size:[4.6,0.5,0.55],color:"#7d4f28",dir:[0,4.0,2.6]}
+];
+var JOINTS=[
+{id:"dovetail",name:"燕尾榫",use:"抽屜、箱體、板材拼接",desc:"榫頭呈梯形燕尾狀，插入後越拉越緊，抗拉力強，是板材接合的經典榫卯。",
+ svg:'<polygon points="20,35 85,35 100,50 85,65 20,65" fill="#c48a4a" stroke="#5a3a1a"/><polygon points="105,25 180,25 180,75 105,75 118,62 118,38" fill="#a8703c" stroke="#5a3a1a"/><text x="52" y="95" text-anchor="middle" font-size="11">榫頭（燕尾形）</text><text x="145" y="95" text-anchor="middle" font-size="11">榫眼</text>'},
+{id:"straight",name:"直榫（明榫）",use:"桌椅腿與橫撐、門框",desc:"榫頭為直方體，插入榫眼後以膠或木楔固定；明榫穿透外露，半榫則不穿透。",
+ svg:'<rect x="15" y="40" width="80" height="22" fill="#c48a4a" stroke="#5a3a1a"/><rect x="95" y="25" width="45" height="55" fill="#a8703c" stroke="#5a3a1a"/><rect x="95" y="40" width="30" height="22" fill="#faf5e9" stroke="#5a3a1a" stroke-dasharray="3 2"/><text x="55" y="95" text-anchor="middle" font-size="11">直榫頭</text><text x="150" y="95" text-anchor="middle" font-size="11">榫眼</text>'},
+{id:"cross",name:"十字搭接（十字卡腰）",use:"斗拱拱木相交、格柵、井字梁",desc:"兩木各挖去一半厚度，十字交叉扣合，表面齊平，斗拱中拱與拱相交常用此法。",
+ svg:'<rect x="15" y="42" width="170" height="20" fill="#c48a4a" stroke="#5a3a1a"/><rect x="90" y="12" width="20" height="80" fill="#a8703c" stroke="#5a3a1a"/><rect x="90" y="42" width="20" height="20" fill="#8c5a30" stroke="#5a3a1a"/><text x="100" y="108" text-anchor="middle" font-size="11">各挖半厚，十字扣合</text>'},
+{id:"miter",name:"格肩榫",use:"門窗框、桌案邊框轉角",desc:"橫材端部做榫並斜切格肩，與豎材榫眼結合，轉角密合、不易扭動，是框體接合的講究做法。",
+ svg:'<polygon points="15,60 95,60 95,82 15,82" fill="#c48a4a" stroke="#5a3a1a"/><polygon points="95,60 118,60 118,38 140,38 140,15 95,15" fill="#a8703c" stroke="#5a3a1a"/><line x1="95" y1="60" x2="118" y2="38" stroke="#5a3a1a" stroke-dasharray="3 2"/><text x="55" y="100" text-anchor="middle" font-size="11">橫材（格肩）</text><text x="140" y="100" text-anchor="middle" font-size="11">豎材</text>'}
+];
+var state={rotY:-0.6,rotX:0.42,explode:0,selected:null};
+var DEFAULT_VIEW={rotY:-0.6,rotX:0.42};
+function rotatePoint(p,rotY,rotX){
+  var cy=Math.cos(rotY),sy=Math.sin(rotY),cx=Math.cos(rotX),sx=Math.sin(rotX);
+  var x=p[0]*cy+p[2]*sy,z=-p[0]*sy+p[2]*cy,y=p[1];
+  var y2=y*cx-z*sx,z2=y*sx+z*cx;
+  return [x,y2,z2];
+}
+function compCenter(c,explode){
+  return [c.pos[0]+c.dir[0]*explode,c.pos[1]+c.dir[1]*explode,c.pos[2]+c.dir[2]*explode];
+}
+function boxCorners(c,explode){
+  var ctr=compCenter(c,explode),hx=c.size[0]/2,hy=c.size[1]/2,hz=c.size[2]/2,out=[];
+  [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]].forEach(function(s){
+    var x=s[0]*hx,y=s[1]*hy,z=s[2]*hz;
+    if(c.rx){var co=Math.cos(c.rx),si=Math.sin(c.rx);var y2=y*co-z*si,z2=y*si+z*co;y=y2;z=z2;}
+    out.push([ctr[0]+x,ctr[1]+y,ctr[2]+z]);
+  });
+  return out;
+}
+var FACES=[[0,1,2,3],[4,5,6,7],[0,1,5,4],[2,3,7,6],[0,3,7,4],[1,2,6,5]];
+function shade(hex,f){
+  var n=parseInt(hex.slice(1),16),r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+  function cl(v){return Math.max(0,Math.min(255,Math.round(v*f)));}
+  return "rgb("+cl(r)+","+cl(g)+","+cl(b)+")";
+}
+function buildFaces(view){
+  view=view||state;
+  var faces=[];
+  COMPONENTS.forEach(function(c){
+    var corners=boxCorners(c,view.explode).map(function(p){return rotatePoint(p,view.rotY,view.rotX);});
+    FACES.forEach(function(f,fi){
+      var pts=f.map(function(i){return corners[i];});
+      var depth=pts.reduce(function(s,p){return s+p[2];},0)/4;
+      /* 面法線（旋轉後）與光源方向點積決定明暗 */
+      var a=pts[1],b=pts[0],d=pts[3];
+      var u=[a[0]-b[0],a[1]-b[1],a[2]-b[2]],v=[d[0]-b[0],d[1]-b[1],d[2]-b[2]];
+      var nrm=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+      var len=Math.hypot(nrm[0],nrm[1],nrm[2])||1;
+      var light=[-0.4,0.8,0.6],ll=Math.hypot(light[0],light[1],light[2]);
+      var dot=(nrm[0]*light[0]+nrm[1]*light[1]+nrm[2]*light[2])/(len*ll);
+      faces.push({comp:c,faceIndex:fi,pts:pts,depth:depth,shadeF:0.62+0.45*Math.max(0,dot)});
+    });
+  });
+  faces.sort(function(a,b){return a.depth-b.depth;}); /* 由遠而近繪製 */
+  return faces;
+}
+function project(p,w,h,scale){
+  scale=scale||52;
+  return [w/2+p[0]*scale,h/2-p[1]*scale+30];
+}
+var lastPolys=[];
+function draw(){
+  var cv=document.getElementById("stage");if(!cv)return;
+  var ctx=null;try{ctx=cv.getContext("2d");}catch(e){ctx=null;}
+  var faces=buildFaces(state);
+  lastPolys=faces.map(function(f){
+    return {comp:f.comp,poly:f.pts.map(function(p){return project(p,cv.width,cv.height);}),depth:f.depth};
+  });
+  if(!ctx)return;
+  ctx.clearRect(0,0,cv.width,cv.height);
+  faces.forEach(function(f,i){
+    var poly=lastPolys[i].poly;
+    ctx.beginPath();
+    poly.forEach(function(pt,j){j?ctx.lineTo(pt[0],pt[1]):ctx.moveTo(pt[0],pt[1]);});
+    ctx.closePath();
+    ctx.fillStyle=shade(f.comp.color,state.selected===f.comp.id?f.shadeF*1.25:f.shadeF);
+    ctx.fill();
+    ctx.strokeStyle=state.selected===f.comp.id?"#31556b":"rgba(60,35,10,.55)";
+    ctx.lineWidth=state.selected===f.comp.id?2.2:1;
+    ctx.stroke();
+  });
+  ctx.fillStyle="#7d6a4f";ctx.font="13px sans-serif";
+  ctx.fillText("斗拱示意模型（拖曳旋轉 · 點選構件）",12,20);
+}
+function pointInPoly(x,y,poly){
+  var inside=false;
+  for(var i=0,j=poly.length-1;i<poly.length;j=i++){
+    var xi=poly[i][0],yi=poly[i][1],xj=poly[j][0],yj=poly[j][1];
+    if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))inside=!inside;
+  }
+  return inside;
+}
+function pick(x,y){
+  if(!lastPolys.length)draw();
+  for(var i=lastPolys.length-1;i>=0;i--){ /* 最前面的面優先 */
+    if(pointInPoly(x,y,lastPolys[i].poly))return lastPolys[i].comp;
+  }
+  return null;
+}
+function easeInOut(t){return t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2;}
+function assembleStep(t){return 1-easeInOut(Math.max(0,Math.min(1,t)));}
+var $=function(id){return document.getElementById(id);};
+function selectComp(id){
+  var c=COMPONENTS.filter(function(x){return x.id===id;})[0];if(!c)return null;
+  state.selected=id;
+  $("infoBox").innerHTML="<h3>"+c.name+"</h3><p>"+c.func+"</p>"+
+    "<p class='note'>尺寸示意："+c.size.map(function(v){return v.toFixed(2);}).join(" × ")+"（相對單位）</p>";
+  Array.prototype.forEach.call($("compChips").querySelectorAll("[data-comp]"),function(b){
+    b.classList.toggle("on",b.getAttribute("data-comp")===id);
+  });
+  draw();return c;
+}
+function setExplode(v){
+  state.explode=Math.max(0,Math.min(1,v));
+  $("explode").value=Math.round(state.explode*100);
+  $("explodeVal").textContent=Math.round(state.explode*100)+"%";
+  draw();
+}
+function assemble(){
+  var start=null,dur=1400;
+  var raf=window.requestAnimationFrame?window.requestAnimationFrame.bind(window)
+    :function(cb){return setTimeout(function(){cb(Date.now());},16);};
+  setExplode(1);
+  function frame(ts){
+    if(start===null)start=ts;
+    var t=(ts-start)/dur;
+    setExplode(assembleStep(t));
+    if(t<1)raf(frame);else setExplode(0);
+  }
+  raf(frame);
+}
+function init(){
+  $("compChips").innerHTML=COMPONENTS.map(function(c){
+    return '<button type="button" class="chip" data-comp="'+c.id+'">'+c.name+"</button>";
+  }).join("");
+  Array.prototype.forEach.call($("compChips").querySelectorAll("[data-comp]"),function(b){
+    b.addEventListener("click",function(){selectComp(b.getAttribute("data-comp"));});
+  });
+  $("jointGrid").innerHTML=JOINTS.map(function(j){
+    return '<div class="joint"><h3>'+j.name+'</h3><svg viewBox="0 0 200 115" role="img" aria-label="'+j.name+'示意圖">'+j.svg+'</svg>'+
+      "<p class='note'><b>常用於：</b>"+j.use+"</p><p>"+j.desc+"</p></div>";
+  }).join("");
+  $("explode").addEventListener("input",function(){setExplode(+this.value/100);});
+  $("assembleBtn").addEventListener("click",assemble);
+  $("resetBtn").addEventListener("click",function(){
+    state.rotY=DEFAULT_VIEW.rotY;state.rotX=DEFAULT_VIEW.rotX;setExplode(0);});
+  var cv=$("stage"),drag=null;
+  function pos(e){
+    var r=cv.getBoundingClientRect();
+    var cx=(e.touches?e.touches[0].clientX:e.clientX),cy=(e.touches?e.touches[0].clientY:e.clientY);
+    return [(cx-r.left)*(cv.width/(r.width||cv.width)),(cy-r.top)*(cv.height/(r.height||cv.height))];
+  }
+  cv.addEventListener("pointerdown",function(e){var p=pos(e);drag={x:p[0],y:p[1],moved:0};});
+  cv.addEventListener("pointermove",function(e){
+    if(!drag)return;var p=pos(e);
+    var dx=p[0]-drag.x,dy=p[1]-drag.y;
+    drag.moved+=Math.abs(dx)+Math.abs(dy);
+    state.rotY+=dx*0.01;
+    state.rotX=Math.max(-1.2,Math.min(1.2,state.rotX+dy*0.01));
+    drag.x=p[0];drag.y=p[1];draw();
+  });
+  cv.addEventListener("pointerup",function(e){
+    if(drag&&drag.moved<6){var p=pos(e);var c=pick(p[0],p[1]);if(c)selectComp(c.id);}
+    drag=null;
+  });
+  selectComp("ludou");
+  draw();
+}
+window.__app={COMPONENTS:COMPONENTS,JOINTS:JOINTS,state:state,rotatePoint:rotatePoint,boxCorners:boxCorners,
+  compCenter:compCenter,buildFaces:buildFaces,project:project,pick:pick,pointInPoly:pointInPoly,
+  selectComp:selectComp,setExplode:setExplode,assembleStep:assembleStep,easeInOut:easeInOut,draw:draw,shade:shade};
+init();
+</script>
+</body>
+</html>
